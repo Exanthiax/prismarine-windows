@@ -45,4 +45,33 @@ describe('26.4 menu registry', () => {
     click(1)
     assert.equal(win.selectedItem.components[0].data.value, 'pack:other')
   })
+
+  it('merges a split stack that carries a decoded long tag', () => {
+    class Decoded extends Array {}
+    const win = require('../')('26.4').createWindow(1, 0, 'Chest')
+    const { fromNotch } = require('prismarine-item')('26.4')
+    win.updateSlot(0, fromNotch({
+      itemId: 1,
+      itemCount: 10,
+      components: [{ type: 'custom_data', data: { type: 'compound', value: { time: { type: 'long', value: Decoded.from([1, 2]) } } } }],
+      removeComponents: []
+    }))
+    const click = (slot, mouseButton) => win.acceptClick({ slot, item: win.slots[slot], mouseButton, mode: 0 })
+    click(0, 1)
+    click(0, 0)
+    assert.equal(win.slots[0].count, 10)
+    assert.equal(win.selectedItem, null)
+  })
+
+  it('finds a stack by a long tag that was rebuilt from JSON', () => {
+    class Decoded extends Array {}
+    for (const version of ['1.12.2', '1.20.4']) {
+      const Item = require('prismarine-item')(version)
+      const win = require('../')(version).createWindow(1, version === '1.12.2' ? 'minecraft:chest' : 0, 'Chest', 27)
+      const tag = value => ({ type: 'compound', name: '', value: { time: { type: 'long', value } } })
+      win.updateSlot(0, new Item(1, 1, 0, tag(Decoded.from([1, 2]))))
+      assert.equal(win.findItemRange(0, 5, 1, null, false, tag([1, 2])), win.slots[0])
+      assert.equal(win.findItemRange(0, 5, 1, null, false, tag([1, 3])), null)
+    }
+  })
 })
