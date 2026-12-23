@@ -2,6 +2,10 @@
 const assert = require('node:assert/strict')
 
 describe('26.4 menu registry', () => {
+  it('opens the jukebox on 26.4.1', () => {
+    assert.equal(require('../')('26.4.1').createWindow(5, 8, 'Jukebox').type, 'minecraft:jukebox')
+  })
+
   it('opens jukebox and shifted smithing by the native menu id', () => {
     const { createWindow } = require('../')('26.4')
     const jukebox = createWindow(5, 8, 'Jukebox')
